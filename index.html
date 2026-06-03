@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NazcaGestão — Sistema de POPs e Treinamentos</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="icon" href="sistemanazca-main/public/assets/img/favicon.ico">
+<link rel="stylesheet" href="sistemanazca-main/public/assets/css/style.css">
+<link rel="stylesheet" href="sistemanazca-main/public/assets/css/calendario.css">
+
+<body>
+
+<div class="sidebar-backdrop" id="backdrop" onclick="closeSidebar()"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="logo-nazca">
+        <img id="logo-img2" src="sistemanazca-main/public/assets/img/nazcalogo.png" alt="Logo">
+      </div>
+    </div>
+
+    <nav class="nav">
+      
+      <div class="nav-group-label">Principal</div>
+      <button class="nav-item active" onclick="nav('dashboard',this)">
+        <i class="fa-solid fa-chart-tree-map"></i> Dashboard
+      </button>
+
+      <div class="nav-group-label">Documentos</div>
+      <button class="nav-item" onclick="nav('pops',this)">
+        <i class="fa-solid fa-file-lines"></i> POPs
+      </button>
+
+      <button class="nav-item" onclick="nav('treinamentos',this)">
+        <i class="fa-solid fa-graduation-cap"></i> Treinamentos
+        <span class="nav-badge" id="nb-pend">4</span>
+      </button>
+
+      <div class="nav-group-label">Pessoas</div>
+      <button class="nav-item" onclick="nav('colaboradores',this)">
+        <i class="fa-solid fa-users"></i> Colaboradores
+      </button>
+
+      <button class="nav-item" onclick="nav('cargos',this)">
+        <i class="fa-solid fa-sitemap"></i> Cargos & Setores
+      </button>
+
+      <div class="nav-group-label">Qualidade</div>
+      <button class="nav-item" onclick="nav('indicadores',this)">
+        <i class="fa-solid fa-chart-line"></i> Indicadores
+      </button>
+
+      <button class="nav-item" onclick="nav('alertas',this)" style="position:relative">
+        <i class="fa-solid fa-bell"></i> Alertas
+        <span class="nav-badge">3</span>
+      </button>
+
+      <div class="nav-group-label">Agenda</div>
+      <button class="nav-item" onclick="nav('calendario',this)" id="nav-calendario">
+        <i class="fa-solid fa-calendar-days"></i> Calendário
+        <span class="nav-badge" id="nb-cal">0</span>
+      </button>
+
+    </nav>
+
+    <div class="sidebar-footer" id="sidebar-footer" onclick="openProfileModal()" title="Ver perfil" style="cursor:pointer;transition:background .15s" onmouseenter="this.style.background='var(--hover,rgba(0,0,0,.06))'" onmouseleave="this.style.background=''">
+      <div class="av av-purple" id="sf-av">QA</div>
+      <div style="flex:1;min-width:0">
+        <div class="user-name" id="sf-name">Qualidade Admin</div>
+        <div class="user-role" id="sf-role">Supervisor de Qualidade</div>
+      </div>
+      <i class="fa-solid fa-ellipsis-vertical" style="color:var(--text3);font-size:13px;margin-left:4px"></i>
+    </div>
+  </aside>
+
+  <div class="main">
+
+<!-- TOPBAR -->
+    <div class="topbar">
+      <button class="topbar-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <span class="topbar-title" id="page-title">Dashboard</span>
+      <button class="btn btn-primary" id="btn-action" onclick="topbarAction()">
+        <i class="fa-solid fa-plus"></i> <span id="btn-label">Novo POP</span>
+      </button>
+    </div>
+
+    <div class="topbar" style="gap:8px">
+      <button id="dl-history-btn" onclick="DownloadManager.openHistoryPanel()" title="Histórico de exportações">
+        <i class="fa-solid fa-folder-open"></i>
+        <span>Downloads</span>
+        <div id="dl-history-badge"></div>
+      </button>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Alterar Tema">
+        <i class="fa-moon fa-solid" id="theme-icon"></i>
+        <span id="theme-text">Modo claro</span>
+      </button>
+    </div>
+    <div class="content" id="content">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-header">
+              <div class="metric-icon blue"><i class="fa-solid fa-file-lines"></i></div>
+              <span class="metric-delta delta-up">+3 este mês</span>
+            </div>
+            <div class="metric-value" id="m-pops">47</div>
+            <div class="metric-label">Total de POPs cadastrados</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header">
+              <div class="metric-icon teal">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <span class="metric-delta delta-up">↑6% vs abril</span>
+            </div>
+            <div class="metric-value" id="m-conf">84%</div>
+            <div class="metric-label">Conformidade geral</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header">
+              <div class="metric-icon red"><i class="fa-solid fa-clock"></i></div>
+              <span class="metric-delta delta-down">4 vencidos</span>
+            </div>
+            <div class="metric-value" id="m-pend" style="color:var(--red)">12</div>
+            <div class="metric-label">Treinamentos pendentes</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header">
+              <div class="metric-icon amber"><i class="fa-solid fa-users"></i></div>
+              <span class="metric-delta delta-warn">6 setores</span>
+            </div>
+            <div class="metric-value" id="m-colab">38</div>
+            <div class="metric-label">Colaboradores ativos</div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber);margin-right:6px"></i>Vencimentos críticos</span>
+              <button class="btn" style="font-size:11px;padding:5px 10px" onclick="nav('alertas',document.querySelector('[onclick*=alertas]'))">ver todos</button>            </div>
+            <div class="card-body">
+              <div class="alert-item danger">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <div class="alert-text"><strong>POP-042 — Controle de pH em Linha</strong><br>Venceu há 5 dias · Qualidade · 6 colaboradores afetados</div>
+              </div>
+              <div class="alert-item danger">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <div class="alert-text"><strong>POP-031 — Limpeza de Reatores</strong><br>Venceu há 12 dias · Produção · Revisão urgente necessária</div>
+              </div>
+              <div class="alert-item warn">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="alert-text"><strong>POP-018 — Recepção de Insumos</strong><br>Vence em 8 dias · Almoxarifado · Agendar revisão</div>
+              </div>
+              <div class="alert-item info">
+                <i class="fa-solid fa-circle-info"></i>
+                <div class="alert-text"><strong>POP-047 — Rastreabilidade de Lotes</strong><br>Em revisão documental · P&D · Versão 03</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="fa-solid fa-building" style="color:var(--blue);margin-right:6px"></i>Conformidade por setor</span>
+            </div>
+            <div class="card-body">
+              <div class="bar-chart" id="setor-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-graduation-cap" style="color:var(--teal);margin-right:6px"></i>Últimos treinamentos</span>
+            <button class="btn" style="font-size:11px;padding:5px 10px" onclick="nav('treinamentos',document.querySelector('[onclick*=treinamentos]'))">ver todos</button>
+          </div>
+          <div class="table-wrap">
+            <table id="dash-trein-table">
+              <thead><tr><th>Colaborador</th><th>POP</th><th>Setor</th><th>Data</th><th>Status</th><th>Evidência</th></tr></thead>
+              <tbody id="dash-trein-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- POPs -->
+      <div id="page-pops" class="page">
+        <div class="search-row">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Buscar por código, título, setor ou cargo..." oninput="filterTable('pop-body',this.value)">
+        </div>
+        <div class="page-actions">
+          <div class="page-actions-group">
+            <button class="btn btn-primary" onclick="triggerPopImport()">
+              <i class="fa-solid fa-file-import"></i> Importar planilha de POPs
+            </button>
+            <button class="btn" onclick="openPopModal()">
+              <i class="fa-solid fa-pen-to-square"></i> Novo / editar POP
+            </button>
+          </div>
+          <span class="page-actions-note">A lista de POPs fica editavel no sistema e salva no navegador.</span>
+          <input type="file" id="pop-import-input" accept=".xlsx,.xls" onchange="handlePopImport(event)" hidden>
+        </div>
+        <div class="filters" id="pop-filters">
+          <button class="filter-btn active" onclick="filterByStatus('pop-body','todos',this)">Todos</button>
+          <button class="filter-btn" onclick="filterByStatus('pop-body','Vigente',this)">Vigentes</button>
+          <button class="filter-btn" onclick="filterByStatus('pop-body','Vencido',this)">Vencidos</button>
+          <button class="filter-btn" onclick="filterByStatus('pop-body','Em revisão',this)">Em revisão</button>
+          <button class="filter-btn" onclick="filterByStatus('pop-body','Vence em breve',this)">Vence em breve</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Código</th><th>Título</th><th>Versão</th><th>Setor</th><th>Cargos</th><th>Válido até</th><th>Status</th><th></th></tr></thead>
+              <tbody id="pop-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TREINAMENTOS -->
+      <div id="page-treinamentos" class="page">
+        <div class="page-actions">
+          <div class="page-actions-group">
+            <button class="btn btn-primary" onclick="openTrainingModal('agendar')">
+              <i class="fa-solid fa-calendar-plus"></i> Agendar treinamento
+            </button>
+            <button class="btn" onclick="openTrainingModal('registrar')">
+              <i class="fa-solid fa-graduation-cap"></i> Registrar treinamento
+            </button>
+          </div>
+        </div>
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+          <div class="metric">
+            <div class="metric-header"><div class="metric-icon teal"><i class="fa-solid fa-check"></i></div></div>
+            <div class="metric-value" style="color:var(--teal)" id="tr-realizados">0</div>
+            <div class="metric-label">Realizados no mês</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header"><div class="metric-icon red"><i class="fa-solid fa-hourglass-half"></i></div><span class="metric-delta delta-down">crítico</span></div>
+            <div class="metric-value" style="color:var(--red)" id="tr-urgentes">0</div>
+            <div class="metric-label">Atrasados/Urgentes</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header"><div class="metric-icon blue"><i class="fa-solid fa-file-signature"></i></div></div>
+            <div class="metric-value" id="tr-evidencias">0%</div>
+            <div class="metric-label">Evidências registradas</div>
+          </div>
+        </div>
+        <div class="search-row">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Buscar treinamento..." oninput="filterTable('trein-body',this.value)">
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" onclick="filterByStatus('trein-body','todos',this)">Todos</button>
+          <button class="filter-btn" onclick="filterByStatus('trein-body','Concluído',this)">Concluídos</button>
+          <button class="filter-btn" onclick="filterByStatus('trein-body','Pendente',this)">Pendentes</button>
+          <button class="filter-btn" onclick="filterByStatus('trein-body','Agendado',this)">Agendados</button>
+          <button class="filter-btn" onclick="filterByStatus('trein-body','Atrasado',this)">Atrasados</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Colaborador</th>
+                  <th>POP</th>
+                  <th>Setor</th>
+                  <th>Data realização</th>
+                  <th>Prazo Máximo</th>
+                  <th>Evidência</th>
+                  <th>Status</th>
+                  <th></th> </tr>
+              </thead>
+              <tbody id="trein-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLABORADORES -->
+      <div id="page-colaboradores" class="page">
+        <div class="search-row">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Buscar colaborador..." oninput="filterTable('colab-body',this.value)">
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Cargo</th>
+                  <th>Setor</th>
+                  <th>POPs Obrig.</th>
+                  <th>Concluídos</th>
+                  <th>Pendentes</th>
+                  <th>Conformidade</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="colab-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARGOS -->
+      <div id="page-cargos" class="page">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Cargos cadastrados</span><button class="btn btn-primary" style="font-size:11px;padding:5px 10px" onclick="openModal('novoCargo')"><i class="fa-solid fa-plus"></i> Novo cargo</button></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Cargo</th><th>Setor</th><th>POPs</th><th>Colaboradores</th></tr></thead>
+              <tbody id="cargos-body"></tbody></table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Setores & distribuição</span>
+              <button class="btn btn-primary" style="font-size:11px;padding:5px 10px" onclick="openNovoSetorModal()"><i class="fa-solid fa-plus"></i> Novo setor</button>
+            </div>
+            <div class="card-body" id="setores-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INDICADORES -->
+      <div id="page-indicadores" class="page">
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-header"><div class="fa-solid fa-shield-halved"><i class="fa-solid fa-shield-check"></i></div><span class="metric-delta delta-warn">meta: 90%</span></div>
+            <div class="metric-value" id="ind-m-conf" style="color:var(--teal)">84%</div>
+            <div class="metric-label">Conformidade geral</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header"><div class="metric-icon red"><i class="fa-solid fa-file-circle-xmark"></i></div><span class="metric-delta delta-down">ação imediata</span></div>
+            <div class="metric-value" style="color:var(--red)">6</div>
+            <div class="metric-label">POPs vencidos</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header"><div class="metric-icon blue"><i class="fa-solid fa-graduation-cap"></i></div><span class="metric-delta delta-up">↑15%</span></div>
+            <div class="metric-value">23</div>
+            <div class="metric-label">Treinamentos no mês</div>
+          </div>
+          <div class="metric">
+            <div class="metric-header"><div class="metric-icon amber"><i class="fa-solid fa-users-rays"></i></div><span class="metric-delta delta-warn">6 abaixo 50%</span></div>
+            <div class="metric-value">21%</div>
+            <div class="metric-label">Colab. 100% conformes</div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Status dos POPs</span></div>
+            <div class="card-body">
+              <div class="bar-chart">
+                <div class="bar-row"><span class="bar-label">Vigente</span><div class="bar-track"><div class="bar-fill" style="width:81%;background:var(--teal)"></div></div><span class="bar-val" style="color:var(--teal)">38</span></div>
+                <div class="bar-row"><span class="bar-label">Vencido</span><div class="bar-track"><div class="bar-fill" style="width:13%;background:var(--red)"></div></div><span class="bar-val" style="color:var(--red)">6</span></div>
+                <div class="bar-row"><span class="bar-label">Em revisão</span><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--purple)"></div></div><span class="bar-val" style="color:var(--purple)">3</span></div>
+                <div class="bar-row"><span class="bar-label">Vence em breve</span><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--amber)"></div></div><span class="bar-val" style="color:var(--amber)">3</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Conformidade por setor</span></div>
+            <div class="card-body">
+              <div class="bar-chart" id="ind-setor-chart"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card risk-ai-card">
+            <div class="card-header">
+              <span class="card-title"><i class="fa-solid fa-robot ai-icon"></i>IA de risco dos POPs <span class="ai-chip">IA</span></span>
+            </div>
+            <div class="card-body" id="risk-summary"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Setores para priorizar</span></div>
+            <div class="card-body" id="risk-sector-list"></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">POPs mais críticos</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>POP</th><th>Setor</th><th>Risco</th><th>Impacto</th><th>Prioridade</th></tr></thead>
+                <tbody id="risk-pop-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Cargos mais expostos</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Cargo</th><th>Setor</th><th>POPs ligados</th><th>Risco</th><th>Ação</th></tr></thead>
+                <tbody id="risk-cargo-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Distribuição de colaboradores por conformidade</span></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+              <div style="text-align:center;padding:16px;background:var(--teal-dim);border-radius:var(--radius);border:1px solid rgba(63,185,80,0.2)">
+                <div style="font-size:24px;font-weight:700;color:var(--teal)">8</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:4px">100% conformes</div>
+              </div>
+              <div style="text-align:center;padding:16px;background:var(--blue-dim);border-radius:var(--radius);border:1px solid rgba(47,129,247,0.2)">
+                <div style="font-size:24px;font-weight:700;color:var(--blue)">14</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:4px">75–99%</div>
+              </div>
+              <div style="text-align:center;padding:16px;background:var(--amber-dim);border-radius:var(--radius);border:1px solid rgba(210,153,34,0.2)">
+                <div style="font-size:24px;font-weight:700;color:var(--amber)">10</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:4px">50–74%</div>
+              </div>
+              <div style="text-align:center;padding:16px;background:var(--red-dim);border-radius:var(--radius);border:1px solid rgba(248,81,73,0.2)">
+                <div style="font-size:24px;font-weight:700;color:var(--red)">6</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:4px">Abaixo de 50%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTAS -->
+      <div id="page-alertas" class="page">
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+          <div class="metric" style="cursor:pointer" onclick="filterAlerts('vencidos')"><div class="metric-header"><div class="metric-icon red"><i class="fa-solid fa-circle-xmark"></i></div></div><div class="metric-value" id="al-vencidos" style="color:var(--red)">0</div><div class="metric-label">POPs vencidos críticos</div></div>
+          <div class="metric" style="cursor:pointer" onclick="filterAlerts('atrasados')"><div class="metric-header"><div class="metric-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div></div><div class="metric-value" id="al-atrasados" style="color:var(--amber)">0</div><div class="metric-label">Treinamentos em atraso/próximos</div></div>
+          <div class="metric" style="cursor:pointer" onclick="filterAlerts('revisoes')"><div class="metric-header"><div class="metric-icon blue"><i class="fa-solid fa-calendar-xmark"></i></div></div><div class="metric-value" id="al-revisoes" style="color:var(--blue)">0</div><div class="metric-label">Revisões pendentes</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Central de alertas</span></div>
+          <div class="card-body" id="alertas-body">
+            <!-- Alertas gerados dinamicamente via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- CALENDÁRIO INTELIGENTE -->
+      <div id="page-calendario" class="page">
+
+        <!-- Barra de ações do calendário -->
+        <div class="cal-toolbar">
+          <div class="cal-toolbar-left">
+            <button class="btn btn-primary" onclick="calOpenNewEvent()" id="btn-novo-compromisso">
+              <i class="fa-solid fa-plus"></i> Novo compromisso
+            </button>
+            <div class="cal-nav-group">
+              <button class="btn btn-icon" onclick="calNavMonth(-1)" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
+              <span class="cal-month-label" id="cal-month-label">Maio 2025</span>
+              <button class="btn btn-icon" onclick="calNavMonth(1)" title="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button>
+              <button class="btn" onclick="calGoToday()" style="font-size:12px;padding:5px 12px">Hoje</button>
+            </div>
+            <div class="cal-view-group">
+              <button class="cal-view-btn active" onclick="calSetView('month',this)">Mês</button>
+              <button class="cal-view-btn" onclick="calSetView('week',this)">Semana</button>
+              <button class="cal-view-btn" onclick="calSetView('day',this)">Dia</button>
+            </div>
+          </div>
+          <div class="cal-toolbar-right">
+            <button class="btn btn-google" onclick="calImportGoogle()" title="Importar do Google Calendar ou agenda do sistema">
+              <svg width="16" height="16" viewBox="0 0 24 24" style="margin-right:6px;flex-shrink:0"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Sincronizar agenda
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini legenda de tipos -->
+        <div class="cal-legend">
+          <span class="cal-leg-item"><span class="cal-dot" style="background:#2f81f7"></span>Reunião</span>
+          <span class="cal-leg-item"><span class="cal-dot" style="background:#3fb950"></span>Treinamento</span>
+          <span class="cal-leg-item"><span class="cal-dot" style="background:#d2993a"></span>Prazo/Vencimento</span>
+          <span class="cal-leg-item"><span class="cal-dot" style="background:#a371f7"></span>Compromisso</span>
+          <span class="cal-leg-item"><span class="cal-dot" style="background:#f85149"></span>Urgente</span>
+          <span id="cal-reminder-status" class="cal-leg-item" style="margin-left:auto;color:var(--teal);font-size:11px;display:none"><i class="fa-solid fa-bell" style="margin-right:3px"></i>Lembretes ativos</span>
+        </div>
+
+        <!-- Grade do calendário -->
+        <div class="cal-wrap">
+          <div id="cal-grid-month" class="cal-grid-month">
+            <!-- Gerado via JS -->
+          </div>
+          <div id="cal-grid-week" class="cal-grid-week" style="display:none">
+            <!-- Gerado via JS -->
+          </div>
+          <div id="cal-grid-day" class="cal-grid-day" style="display:none">
+            <!-- Gerado via JS -->
+          </div>
+
+          <!-- Painel lateral de eventos do dia -->
+          <div class="cal-side-panel" id="cal-side-panel">
+            <div class="cal-side-head">
+              <span id="cal-side-date-label">Compromissos do dia</span>
+              <button class="btn btn-icon" onclick="document.getElementById('cal-side-panel').classList.remove('open')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="cal-side-body" id="cal-side-body"></div>
+            <div class="cal-side-foot">
+              <button class="btn btn-primary" style="width:100%" onclick="calOpenNewEvent(calSelectedDate)">
+                <i class="fa-solid fa-plus"></i> Adicionar neste dia
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Próximos compromissos (lista rápida) -->
+        <div class="card" style="margin-top:16px">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-clock" style="color:var(--blue);margin-right:6px"></i>Próximos compromissos</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="text" id="cal-search" placeholder="Buscar..." oninput="calFilterList(this.value)" style="font-size:12px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);width:160px">
+            </div>
+          </div>
+          <div class="card-body" id="cal-upcoming-list" style="max-height:340px;overflow-y:auto"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOVO COMPROMISSO CALENDÁRIO -->
+<div class="overlay" id="modal-calEvento">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head">
+      <span class="modal-title" id="cal-modal-title"><i class="fa-solid fa-calendar-plus" style="color:var(--blue);margin-right:8px"></i>Novo compromisso</span>
+      <button class="btn btn-icon" onclick="closeModal('calEvento')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cal-evt-id">
+
+      <!-- Tipo de compromisso -->
+      <div class="form-group">
+        <label>Tipo de compromisso</label>
+        <div class="cal-type-picker" id="cal-type-picker">
+          <button class="cal-type-btn active" data-type="reuniao" onclick="calSelectType('reuniao',this)"><i class="fa-solid fa-handshake"></i> Reunião</button>
+          <button class="cal-type-btn" data-type="treinamento" onclick="calSelectType('treinamento',this)"><i class="fa-solid fa-graduation-cap"></i> Treinamento</button>
+          <button class="cal-type-btn" data-type="prazo" onclick="calSelectType('prazo',this)"><i class="fa-solid fa-flag"></i> Prazo</button>
+          <button class="cal-type-btn" data-type="compromisso" onclick="calSelectType('compromisso',this)"><i class="fa-solid fa-calendar-check"></i> Compromisso</button>
+          <button class="cal-type-btn" data-type="urgente" onclick="calSelectType('urgente',this)"><i class="fa-solid fa-triangle-exclamation"></i> Urgente</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Título <span style="color:var(--red)">*</span></label>
+        <input type="text" id="cal-evt-titulo" placeholder="Ex: Reunião de alinhamento de qualidade">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data <span style="color:var(--red)">*</span></label>
+          <input type="date" id="cal-evt-data">
+        </div>
+        <div class="form-group">
+          <label>Horário</label>
+          <input type="time" id="cal-evt-hora" value="09:00">
+        </div>
+        <div class="form-group">
+          <label>Duração</label>
+          <select id="cal-evt-duracao">
+            <option value="30">30 min</option>
+            <option value="60" selected>1 hora</option>
+            <option value="90">1h30</option>
+            <option value="120">2 horas</option>
+            <option value="180">3 horas</option>
+            <option value="0">Dia inteiro</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Campos específicos para treinamento -->
+      <div id="cal-trein-fields" style="display:none">
+        <div class="form-group">
+          <label><i class="fa-solid fa-users" style="margin-right:4px;color:var(--teal)"></i>Quem será treinado</label>
+          <input type="text" id="cal-evt-treinandos" placeholder="Ex: Ana Silva, Carlos Mendes — ou todos do setor Produção">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>POP relacionado</label>
+            <input type="text" id="cal-evt-pop" placeholder="Ex: POP-042">
+          </div>
+          <div class="form-group">
+            <label>Instrutor</label>
+            <input type="text" id="cal-evt-instrutor" placeholder="Ex: Qualidade Admin">
+          </div>
+        </div>
+      </div>
+
+      <!-- Campos para reunião -->
+      <div id="cal-reuniao-fields" style="display:none">
+        <div class="form-group">
+          <label><i class="fa-solid fa-users" style="margin-right:4px;color:var(--blue)"></i>Participantes</label>
+          <input type="text" id="cal-evt-participantes" placeholder="Ex: João, Maria, Gerência — separe por vírgula">
+        </div>
+        <div class="form-group">
+          <label>Local / Link</label>
+          <input type="text" id="cal-evt-local" placeholder="Ex: Sala de reuniões 2 ou https://meet.google.com/...">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Descrição / Anotações</label>
+        <textarea id="cal-evt-desc" rows="3" placeholder="Observações, pauta, materiais necessários..." style="width:100%;resize:vertical;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-size:13px;font-family:inherit"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label><i class="fa-solid fa-bell" style="margin-right:4px;color:var(--amber)"></i>Lembrete automático</label>
+        <select id="cal-evt-lembrete">
+          <option value="0">Sem lembrete</option>
+          <option value="15">15 minutos antes</option>
+          <option value="30" selected>30 minutos antes</option>
+          <option value="60">1 hora antes</option>
+          <option value="1440">1 dia antes</option>
+          <option value="2880">2 dias antes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="cal-evt-recorrente" onchange="calToggleRecorrente(this.checked)">
+          <span>Evento recorrente</span>
+        </label>
+        <div id="cal-recorrente-opts" style="display:none;margin-top:8px">
+          <select id="cal-evt-recorrencia" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text)">
+            <option value="semanal">Semanalmente</option>
+            <option value="quinzenal">Quinzenalmente</option>
+            <option value="mensal">Mensalmente</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot" style="display:flex;justify-content:flex-end;gap:8px;padding:16px 20px;border-top:1px solid var(--border)">
+      <button class="btn" onclick="closeModal('calEvento')"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+      <button class="btn btn-danger" id="cal-btn-delete" onclick="calDeleteEvent()" style="display:none"><i class="fa-solid fa-trash"></i> Excluir</button>
+      <button class="btn btn-primary" onclick="calSaveEvent()"><i class="fa-solid fa-floppy-disk"></i> Salvar compromisso</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SINCRONIZAR AGENDA -->
+<div class="overlay" id="modal-calSync">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fa-solid fa-rotate" style="color:var(--blue);margin-right:8px"></i>Sincronizar agenda</span>
+      <button class="btn btn-icon" onclick="closeModal('calSync')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Importe compromissos de outras plataformas de agenda. O sistema irá puxar os eventos e adicioná-los ao Calendário Inteligente.</p>
+
+      <div class="cal-sync-options">
+        <div class="cal-sync-card" onclick="calSyncWith('google')">
+          <svg width="28" height="28" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          <div><div class="cal-sync-name">Google Calendar</div><div class="cal-sync-desc">Importar eventos do Google Calendar via autorização OAuth</div></div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3)"></i>
+        </div>
+        <div class="cal-sync-card" onclick="calSyncWith('outlook')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#0078D4"><rect x="2" y="2" width="10" height="10" rx="1"/><rect x="13" y="2" width="9" height="10" rx="1"/><rect x="2" y="13" width="10" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+          <div><div class="cal-sync-name">Microsoft Outlook</div><div class="cal-sync-desc">Importar do Outlook / Microsoft 365</div></div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3)"></i>
+        </div>
+        <div class="cal-sync-card" onclick="calSyncWith('ical')">
+          <i class="fa-solid fa-file-import" style="font-size:22px;color:var(--teal);min-width:28px"></i>
+          <div><div class="cal-sync-name">Arquivo .ics / iCal</div><div class="cal-sync-desc">Importar arquivo de calendário exportado de qualquer agenda</div></div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3)"></i>
+        </div>
+        <div class="cal-sync-card" onclick="calSyncWith('sistema')">
+          <i class="fa-solid fa-database" style="font-size:22px;color:var(--purple);min-width:28px"></i>
+          <div><div class="cal-sync-name">Sistema NazcaGestão</div><div class="cal-sync-desc">Puxar datas de treinamentos, vencimentos de POPs e alertas do sistema</div></div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3)"></i>
+        </div>
+      </div>
+
+      <div id="cal-sync-progress" style="display:none;margin-top:16px">
+        <div style="height:4px;border-radius:4px;background:var(--border);overflow:hidden">
+          <div id="cal-sync-bar" style="height:100%;width:0%;background:var(--blue);transition:width .4s ease;border-radius:4px"></div>
+        </div>
+        <div id="cal-sync-msg" style="font-size:12px;color:var(--text2);margin-top:8px;text-align:center">Conectando...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="cal-ics-input" accept=".ics" style="display:none" onchange="calHandleICS(event)">
+
+<!-- CHATBOT AI COM VOZ -->
+<div class="chatbot-container minimized" id="chatbot-container">
+  <div class="chatbot-header" id="chatbot-header">
+    <svg class="chatbot-icon-mini" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2">
+      <rect x="4" y="4" width="20" height="20" rx="4" ry="4"/>
+      <text x="14" y="20" font-size="12" font-weight="bold" text-anchor="middle" fill="white" font-family="Arial">A</text>
+      <path d="M22 2 L24 6 L28 6 L24 9 L26 13 L22 10 L18 13 L20 9 L16 6 L20 6 Z" fill="white" stroke="none"/>
+    </svg>
+    <div class="chatbot-title chatbot-title-text">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white" style="display:inline;margin-right:4px">
+        <rect x="2" y="2" width="16" height="16" rx="3" ry="3"/>
+        <text x="10" y="16" font-size="10" font-weight="bold" text-anchor="middle" fill="white" font-family="Arial">A</text>
+        <path d="M16 1 L17.5 4 L21 4 L17.75 6 L19.25 9 L16 6.5 L12.75 9 L14.25 6 L11 4 L14.5 4 Z" fill="white" stroke="none"/>
+      </svg> Assistente IA
+      <span class="voice-status" id="voice-status"></span>
+    </div>
+    <div class="chatbot-header-actions">
+      <button class="btn btn-icon" onclick="event.stopPropagation(); toggleChatBot()" title="Minimizar">
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div class="chatbot-messages" id="chatbot-messages">
+    <div class="message-group assistant-msg">
+      <div class="message-bubble">
+        <p>Olá! 👋 Sou seu assistente IA da NazcaGestão. Posso ajudar com:</p>
+        <ul style="margin-top:8px;font-size:13px;line-height:1.8">
+          <li>📋 Consultar e editar POPs</li>
+          <li>📚 Gerenciar treinamentos</li>
+          <li>👥 Cadastrar e atualizar colaboradores</li>
+          <li>📊 Ver indicadores e relatórios</li>
+          <li>🎤 <strong>Use o microfone para comandos de voz!</strong></li>
+        </ul>
+        <p style="margin-top:10px;font-size:12px;color:var(--text2)">
+          Experimente: "Adicionar novo POP", "Listar colaboradores", "Quantos treinamentos pendentes?"
+        </p>
+      </div>
+      <span class="message-time">agora</span>
+    </div>
+  </div>
+  
+  <div class="chatbot-input-area">
+    <button class="voice-btn" id="voice-btn" onclick="toggleVoiceRecognition()" title="Clique para falar">
+      <i class="fa-solid fa-microphone" id="mic-icon"></i>
+    </button>
+    <input
+      type="text"
+      id="chatbot-input"
+      class="chatbot-input"
+      placeholder="Digite ou use o microfone..."
+      onkeypress="if(event.key==='Enter') sendChatMessage()"
+    >
+    <button class="chatbot-send-btn" onclick="sendChatMessage()" id="chatbot-send">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+  
+  <div class="chatbot-footer">
+    <label class="voice-toggle">
+      <input type="checkbox" id="voice-response-toggle" checked>
+      <span>Resposta por voz</span>
+    </label>
+    <small>Assistente Local</small>
+  </div>
+</div>
+
+
+<!-- MODALS -->
+<!-- Novo POP -->
+<div class="overlay" id="modal-novoPop">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fa-solid fa-file-plus" style="color:var(--blue);margin-right:8px"></i>Cadastrar novo POP</span>
+      <button class="btn btn-icon" onclick="closeModal('novoPop')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pop-edit-index">
+      <div class="form-row">
+        <div class="form-group"><label>Código</label><input type="text" id="pop-cod" placeholder="POP-048"></div>
+        <div class="form-group"><label>Versão</label><input type="text" id="pop-ver" placeholder="01"></div>
+      </div>
+      <div class="form-group"><label>Título do POP</label><input type="text" id="pop-titulo" placeholder="Ex: Controle de Viscosidade"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Setor responsável</label>
+          <select id="pop-setor">
+            <option value="">Selecionar setor</option>
+            <option>Produção</option><option>Qualidade</option>
+            <option>Almoxarifado</option><option>P&D</option><option>Expedição</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Data de vencimento</label><input type="date" id="pop-venc"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Status</label>
+          <select id="pop-status">
+            <option value="Vigente">Vigente</option>
+            <option value="Obsoleto">Obsoleto</option>
+            <option value="Para Reescrever">Para Reescrever</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cargos vinculados</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">
+          <input type="text" id="cargo-search" placeholder="Pesquisar cargo..." style="flex:1;padding:8px;border:1px solid var(--border);border-radius:4px;font-size:13px" oninput="filterCargos(this.value)">
+          <button type="button" class="btn" style="padding:6px 12px;white-space:nowrap" onclick="selectAllCargos()">
+            <i class="fa-solid fa-check-double" style="margin-right:4px"></i>Marcar/desmarcar tudo
+          </button>
+        </div>
+        <div id="cargo-checkboxes-container" class="cargo-grid">
+          <span style="font-size:12px;color:var(--text3);padding:8px">Selecione um setor primeiro</span>
+        </div>
+      </div>
+      <div class="form-group"><label>Objetivo / Descrição</label><textarea id="pop-desc" placeholder="Descreva o objetivo e escopo deste POP..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('novoPop')">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePop()"><i class="fa-solid fa-floppy-disk"></i> Salvar POP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Novo Treinamento -->
+<div class="overlay" id="modal-novoTreinamento">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fa-solid fa-graduation-cap" style="color:var(--teal);margin-right:8px"></i>Registrar treinamento</span>
+      <button class="btn btn-icon" onclick="closeModal('novoTreinamento')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="tr-mode" value="registrar">
+      <input type="hidden" id="tr-trein-index" value="">
+      <div class="form-group"><label>Colaborador</label>
+        <select id="tr-colab">
+          <option value="">Selecionar colaborador</option>
+          <option>Carlos Silva</option><option>Maria Lima</option>
+          <option>João Pedro</option><option>Ana Ferreira</option><option>Roberto Melo</option>
+          <option>Sandra Oliveira</option><option>Paulo Mendes</option>
+        </select>
+      </div>
+      <div class="form-group"><label>POP treinado</label>
+        <select id="tr-pop">
+          <option value="">Selecionar POP</option>
+          <option>POP-001 — Fabricação de Emulsões Base</option>
+          <option>POP-015 — Controle de Temperatura de Processo</option>
+          <option>POP-018 — Recepção e Conferência de Insumos</option>
+          <option>POP-031 — Limpeza e Higienização de Reatores</option>
+          <option>POP-033 — Análise de pH e Viscosidade</option>
+          <option>POP-042 — Controle de pH em Linha</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Data de realização</label><input type="date" id="tr-data"></div>
+        <div class="form-group"><label>Tipo de evidência</label>
+          <select id="tr-evid">
+            <option>Assinatura digital</option>
+            <option>Lista de presença</option>
+            <option>Foto + lista assinada</option>
+            <option>Certificado de conclusão</option>
+            <option>Avaliação teórica</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Instrutor / Responsável</label><input type="text" id="tr-inst" placeholder="Nome do instrutor"></div>
+      <div class="form-group"><label>Observações</label><textarea id="tr-obs" placeholder="Observações adicionais sobre o treinamento..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('novoTreinamento')">Cancelar</button>
+      <button class="btn btn-primary" id="tr-submit-btn" onclick="saveTreinamento()"><i class="fa-solid fa-floppy-disk"></i> Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Novo Colaborador -->
+<div class="overlay" id="modal-novoColab">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fa-solid fa-user-plus" style="color:var(--purple);margin-right:8px"></i>Novo colaborador</span>
+      <button class="btn btn-icon" onclick="closeModal('novoColab')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="colab-edit-index" value="">
+      <div class="form-row">
+        <div class="form-group"><label>Nome completo</label><input type="text" id="co-nome" placeholder="Nome completo"></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="co-email" placeholder="email@nazca.com.br"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Cargo</label>
+          <select id="co-cargo">
+            <option value="">Selecionar cargo</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Setor</label>
+          <select id="co-setor">
+            <option>Produção</option><option>Qualidade</option>
+            <option>Almoxarifado</option><option>P&D</option><option>Expedição</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Data de admissão</label><input type="date" id="co-data"></div>
+      <div class="form-group">
+        <label>Status</label>
+        <div style="display:flex;gap:12px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;margin:0">
+            <input type="radio" name="co-status" value="Ativo" checked> Ativo
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;margin:0">
+            <input type="radio" name="co-status" value="Desligado"> Desligado
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('novoColab')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-colab" onclick="saveColab()"><i class="fa-solid fa-floppy-disk"></i> Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Novo Cargo -->
+<div class="overlay" id="modal-novoCargo">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fa-solid fa-briefcase" style="color:var(--amber);margin-right:8px"></i>Novo cargo</span>
+      <button class="btn btn-icon" onclick="closeModal('novoCargo')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Nome do cargo</label><input type="text" id="cg-nome" placeholder="Ex: Operador de Envase"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Setor</label>
+          <select id="cg-setor"><option>Produção</option><option>Qualidade</option><option>Almoxarifado</option><option>P&D</option><option>Expedição</option></select>
+        </div>
+        <div class="form-group"><label>Nível</label>
+          <select id="cg-nivel"><option>Operacional</option><option>Técnico</option><option>Analista</option><option>Supervisor</option><option>Gerente</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>POPs obrigatórios (separados por vírgula)</label><input type="text" id="cg-pops" placeholder="POP-001, POP-015, POP-033"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('novoCargo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCargo()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Novo Setor -->
+<div class="overlay" id="modal-novoSetor">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fa-solid fa-building" style="color:var(--blue);margin-right:8px"></i>Novo setor</span>
+      <button class="btn btn-icon" onclick="closeModal('novoSetor')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Nome do setor</label><input type="text" id="st-nome" placeholder="Ex: Produção, Qualidade, etc"></div>
+      <div class="form-group"><label>Descrição</label><textarea id="st-desc" placeholder="Descreva as responsabilidades do setor..."></textarea></div>
+      <div class="form-group"><label>Responsável / Gerente</label><input type="text" id="st-gerente" placeholder="Nome do responsável"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('novoSetor')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSetor()"><i class="fa-solid fa-floppy-disk"></i> Salvar setor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-panel" id="detail-panel">
+  <div class="dp-head">
+    <span style="font-size:14px;font-weight:600;color:var(--text)" id="dp-title">Detalhes</span>
+    <button class="btn btn-icon" onclick="closeDetail()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="dp-body" id="dp-body"></div>
+  <div class="dp-actions" style="display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border);">
+    <button class="btn btn-success" onclick="exportTreinamentosExcel()">
+      <i class="fa-solid fa-file-excel"></i> Gerar Excel
+    </button>
+    <button class="btn btn-danger" onclick="exportTreinamentosPDF()">
+      <i class="fa-solid fa-file-pdf"></i> Gerar PDF
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i class="fa-solid fa-check-circle" id="toast-icon"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- Modal HTML -->
+<div id="overlay-profile" onclick="pHandleOverlay(event)">
+  <div id="modal-profile">
+
+    <div class="pmodal-head">
+      <h2>Meu Perfil</h2>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn btn-danger" style="font-size: 12px; padding: 6px 12px; display: flex; align-items: center; gap: 6px;" onclick="pConfirmLogout()" title="Sair da conta">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair
+        </button>
+        <button class="pbtn-close" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <div class="ptabs">
+      <button class="ptab-btn active" onclick="pSwitchTab('perfil',this)"><i class="fa-solid fa-user" style="font-size:10px;margin-right:5px"></i>Perfil</button>
+      <button class="ptab-btn" onclick="pSwitchTab('contas',this)"><i class="fa-solid fa-users" style="font-size:10px;margin-right:5px"></i>Contas</button>
+      <button class="ptab-btn" onclick="pSwitchTab('config',this)"><i class="fa-solid fa-gear" style="font-size:10px;margin-right:5px"></i>Configurações</button>
+    </div>
+
+    <!-- TAB PERFIL -->
+    <div class="ptab-panel active" id="ptab-perfil">
+      <div class="pprofile-header">
+        <div>
+          <div class="pav-wrap" onclick="pTriggerPhoto()">
+            <div class="pav-lg" id="pprofile-av">QA</div>
+            <div class="pav-overlay"><i class="fa-solid fa-camera"></i></div>
+          </div>
+          <div class="pav-hint">Clique para alterar</div>
+          <input type="file" id="pphoto-input" accept="image/*" style="display:none" onchange="pHandlePhoto(event)">
+        </div>
+        <div>
+          <div style="font-size:17px;font-weight:600;color:var(--text)" id="pheader-name">Qualidade Admin</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:2px" id="pheader-role">Supervisor de Qualidade</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px" id="pheader-email">qualidade@nazca.com.br</div>
+        </div>
+      </div>
+
+      <div class="pfield-row">
+        <div class="pform-group"><label>Nome completo</label><input type="text" id="pedit-name" value="Qualidade Admin"></div>
+        <div class="pform-group"><label>Matrícula</label><input type="text" id="pedit-matricula" value="NAZ-000101" readonly></div>
+      </div>
+      <div class="pform-group"><label>E-mail</label><input type="email" id="pedit-email" value="qualidade@nazca.com.br"></div>
+      <div class="pfield-row">
+        <div class="pform-group"><label>Cargo</label><input type="text" id="pedit-cargo" value="Supervisor de Qualidade" readonly></div>
+        <div class="pform-group"><label>Setor</label><input type="text" id="pedit-setor" value="Qualidade" readonly></div>
+      </div>
+
+      <div class="pmodal-foot">
+        <button class="btn" onclick="pCancelEdit()"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+        <button class="btn btn-primary" onclick="pSaveProfile()"><i class="fa-solid fa-floppy-disk"></i> Salvar alterações</button>
+      </div>
+    </div>
+
+    <!-- TAB CONTAS -->
+    <div class="ptab-panel" id="ptab-contas">
+      <div class="psection-hd">Conta ativa</div>
+      <div class="paccount-list" id="paccounts-list"></div>
+      <div class="pdivider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;color:var(--text2)">Adicionar outra conta</span>
+        <button class="btn" style="font-size:12px;padding:6px 13px" onclick="pGoToLogin()"><i class="fa-solid fa-plus"></i> Entrar em outra conta</button>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:13px;margin-top:6px">
+        <div style="font-size:12px;color:var(--text2);line-height:1.6">
+          <i class="fa-solid fa-circle-info" style="color:var(--blue);margin-right:6px"></i>
+          As contas salvas ficam armazenadas localmente. Alterne entre elas sem precisar digitar a senha novamente.
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB CONFIGURAÇÕES -->
+    <div class="ptab-panel" id="ptab-config">
+      <div id="pconfig-main">
+        <div class="psection-hd">Conta</div>
+        <div class="psettings-list">
+          <div class="psettings-item" onclick="pOpenChangePw()">
+            <div class="psi-icon" style="background:var(--purple-dim,rgba(124,58,237,.12));color:var(--purple,#7c3aed)"><i class="fa-solid fa-lock"></i></div>
+            <div class="psi-text"><div class="psi-label">Trocar senha</div><div class="psi-desc">Altere sua senha de acesso</div></div>
+            <div class="psi-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+          </div>
+          <div class="psettings-item" onclick="pSwitchTab('contas',document.querySelectorAll('.ptab-btn')[1])">
+            <div class="psi-icon" style="background:var(--blue-dim,rgba(37,99,235,.08));color:var(--blue)"><i class="fa-solid fa-repeat"></i></div>
+            <div class="psi-text"><div class="psi-label">Mudar de conta</div><div class="psi-desc">Alterne para outra conta salva</div></div>
+            <div class="psi-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+          </div>
+        </div>
+        <div class="psection-hd">Sessão</div>
+        <div class="psettings-list">
+          <div class="psettings-item pdanger" onclick="pConfirmLogout()">
+            <div class="psi-icon" style="background:var(--red-dim,rgba(220,38,38,.08));color:var(--red,#dc2626)"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+            <div class="psi-text"><div class="psi-label">Sair da conta</div><div class="psi-desc">Sua conta ficará salva para retornar depois</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub: trocar senha -->
+      <div id="pconfig-password" class="psubpanel">
+        <button class="pback-btn" onclick="pCloseChangePw()"><i class="fa-solid fa-arrow-left"></i> Voltar às configurações</button>
+        <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px">
+          <i class="fa-solid fa-lock" style="color:var(--purple,#7c3aed);margin-right:8px"></i>Trocar senha
+        </div>
+        <div class="pform-group"><label>Senha atual</label><input type="password" id="ppw-current" placeholder="••••••••"></div>
+        <div class="pform-group">
+          <label>Nova senha</label>
+          <input type="password" id="ppw-new" placeholder="••••••••" oninput="pCheckPwStrength(this.value)">
+          <div class="ppw-bar-track"><div class="ppw-bar" id="ppw-bar"></div></div>
+          <div class="ppw-hint" id="ppw-hint">Digite uma nova senha</div>
+        </div>
+        <div class="pform-group"><label>Confirmar nova senha</label><input type="password" id="ppw-confirm" placeholder="••••••••"></div>
+        <div class="pmodal-foot">
+          <button class="btn" onclick="pCloseChangePw()">Cancelar</button>
+          <button class="btn btn-primary" onclick="pSavePw()"><i class="fa-solid fa-floppy-disk"></i> Salvar senha</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="sistemanazca-main/public/assets/js/default-db.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="sistemanazca-main/public/assets/js/api-notifications.js"></script>
+<script src="sistemanazca-main/public/assets/js/script.js"></script>
+<script src="sistemanazca-main/public/assets/js/downloads.js"></script>
+<script src="sistemanazca-main/public/assets/js/assistant.js"></script>
+<script src="sistemanazca-main/public/assets/js/profile.js"></script>
+<script src="sistemanazca-main/public/assets/js/setores.js"></script>
+<script src="sistemanazca-main/public/assets/js/calendario.js"></script>
+
+</body>
+</html>

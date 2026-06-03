@@ -1,0 +1,38 @@
+{
+  "name": "sistemanazca-backend",
+  "version": "1.0.0",
+  "description": "Backend do Sistema NazcaGestão com integração EmailJS",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js"
+  },
+  "dependencies": {
+    "@emailjs/nodejs": "^5.0.2",
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "nodemailer": "^8.0.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "nazca",
+    "pops",
+    "treinamentos",
+    "emailjs"
+  ],
+  "author": "Nazca",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cayoananias/sistemanazca.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/cayoananias/sistemanazca/issues"
+  },
+  "homepage": "https://github.com/cayoananias/sistemanazca#readme"
+}
